@@ -92,8 +92,8 @@
 if (stockHome.contains(cls.toString()) || isStockHomeAlias(pkg, cls)) {
 ```
 
-在 `isStockHomePanel` 旁新增两个方法：实例包装 + 供单元测试调用的纯静态函数（与上游 PR 分支
-`juui-stock-home-alias` 里的代码完全一致）：
+在 `isStockHomePanel` 旁新增两个方法：实例包装 + 供单元测试调用的纯静态函数（已提上游 PR
+[#5284](https://github.com/Gathin23/cleanyourtv/pull/5284)，分支 `juui-stock-home-alias`，代码完全一致）：
 
 ```java
 /**
@@ -147,6 +147,12 @@ static boolean stockHomeAlias(String pkg, String cls, String stockHomePackage, S
 - 诊断日志显示注入的 `input keyevent 3` 不进 `onKeyEvent`，回跳完全靠窗口事件这条路径——补丁打通的正是它。
 - 去掉诊断日志、装正式版后整机重启：**机主确认 Home 正常回到新桌面、36 个禁用包仍然生效**
   （重启后 `ro.adb.secure=1` 需要重新在电视上确认调试授权，未再用 adb 复读包列表）。
+
+实机截图（1920×1080，`screencap` 直出；第二张右上角的 Wi-Fi 名称已打码）：
+
+![新桌面首页（55E3ND Pro 实机）](../../docs/devices/hisense-55e3nd-pro-home.png)
+
+![桌面设置页（酷9 主题 + 底栏）；右上角 Wi-Fi 名称已打码](../../docs/devices/hisense-55e3nd-pro-settings.png)
 
 ### 生效所需的整套配置
 
@@ -259,8 +265,10 @@ tools/adb-closed.py <tv ip>
 
 ## 脱敏说明
 
-- **未上传**：`backup/`（getprop、settings global/secure/system、Wi-Fi、包列表等快照）、`shots/`（截图，
-  含天气城市）——上游 `.gitignore` 已排除 `backup/`、`shots/`。
+- **未上传**：`backup/`（getprop、settings global/secure/system、Wi-Fi、包列表等快照）、`shots/` 里的原始截图
+  ——上游 `.gitignore` 已排除 `backup/`、`shots/`。
+- **公开的 2 张实机截图**（`docs/devices/hisense-55e3nd-pro-home.png`、`hisense-55e3nd-pro-settings.png`，
+  随上游 PR #5284 附件公开）：首页图无个人信息；设置页图右上角 Wi-Fi 名称已做马赛克。
 - **已逐项检查**：本目录文本文件、fork 的 19 个 launcher 改动文件——无局域网 IP、无用户名/本机路径、
   无账号凭据/token；天气默认不写死城市（自动定位）。
 - **壁纸 JPG**：已检查 JPEG 段，只有 JFIF 与 ICC 色彩配置，**无 EXIF/XMP/GPS**。

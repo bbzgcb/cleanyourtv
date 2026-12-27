@@ -14,7 +14,7 @@ runs on top of it with `stock_home_redirect`: `HomeKeyService` sees the stock ho
 it back. Here the helper was bound and had read its config, and still never redirected: the window
 this firmware announces for its home screen carries a class name that is **not** the HOME activity
 the package declares. `HomeKeyService` only knew the declared one. The fix is `isStockHomeAlias`, a
-small addition to `onAccessibilityEvent` (fork only, not upstream); the diagnosis and the setup are
+small addition to `onAccessibilityEvent` (opened upstream as [PR #5284](https://github.com/Gathin23/cleanyourtv/pull/5284)); the diagnosis and the setup are
 below.
 
 ## Observed firmware
@@ -202,6 +202,13 @@ After the diagnostic tag was removed and the release build installed, the set wa
 remote: the owner confirmed on screen that Home comes back to the launcher and the disabled packages
 stayed off. The package list was not re-read over adb afterwards — the key needs the on-screen
 prompt again after a reboot.
+
+Two screenshots from the set after the debloat and the launcher install (1920×1080, `screencap`; the
+Wi-Fi name in the second one is pixelated):
+
+![The new launcher in front on the 55E3ND Pro](hisense-55e3nd-pro-home.png)
+
+![The launcher settings page: 酷9 theme, 输入源 button, dock; the Wi-Fi name in the top-right pill is blurred](hisense-55e3nd-pro-settings.png)
 
 ## "我的桌面": a shortcut in JuUI's own app list (fork)
 
