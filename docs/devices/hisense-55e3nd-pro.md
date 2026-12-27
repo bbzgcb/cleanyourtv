@@ -142,25 +142,41 @@ event, so it is the path that has to work.)
 if (stockHome.contains(cls.toString()) || isStockHomeAlias(pkg, cls)) {
 ```
 
-and one new method beside `isStockHomePanel`:
+and two new methods beside `isStockHomePanel`: the instance wrapper and the pure static helper the
+unit tests (`HomeKeyServiceTest`) pin:
 
 ```java
-/** Hisense JuUI 9 (Android 11) shows its stock home in a silo window whose class name is not the declared
- *  HOME activity: the window reports com.ju.homepage.launcher.LauncherActivity while the package declares
- *  com.ju.main.launcher.LauncherActivity (same simple class name; the reported class is not an activity
- *  of the package). Such a window counts as the stock home too. */
+/**
+ * Hisense JuUI 9 (Android 11) shows its stock home in a silo window whose class name is not the declared HOME
+ * activity: the window reports com.ju.homepage.launcher.LauncherActivity while com.jamdeo.tv.vod declares
+ * com.ju.main.launcher.LauncherActivity in its manifest (same simple class name; the reported class is not an
+ * activity of the package, so getActivityInfo throws NameNotFoundException). Such a window counts as the
+ * stock home too.
+ */
 private boolean isStockHomeAlias(CharSequence pkg, CharSequence cls) {
-    if (pkg == null || cls == null || stockHome.isEmpty()) return false;
-    if (!stockHomePackage.contentEquals(pkg)) return false;
-    String name = cls.toString();
-    if (stockHome.contains(name) || isActivity(pkg, cls)) return false;
-    String simple = name.substring(name.lastIndexOf('.') + 1);
+    if (pkg == null || cls == null || !stockHomePackage.contentEquals(pkg)) return false;
+    return stockHomeAlias(pkg.toString(), cls.toString(), stockHomePackage, stockHome, isActivity(pkg, cls));
+}
+
+/**
+ * The pure half of isStockHomeAlias: a window of the stock home package whose class is not in stockHome and
+ * not an activity of the package (declaredActivity), but has the simple class name of one of stockHome.
+ */
+static boolean stockHomeAlias(String pkg, String cls, String stockHomePackage, Set<String> stockHome,
+        boolean declaredActivity) {
+    if (stockHome.isEmpty() || !stockHomePackage.equals(pkg)) return false;
+    if (stockHome.contains(cls) || declaredActivity) return false;
+    String simple = cls.substring(cls.lastIndexOf('.') + 1);
     for (String stock : stockHome) {
-        if (stock.substring(stock.lastIndexOf('.') + 1).equals(simple)) return true;
+        if (simple.equals(stock.substring(stock.lastIndexOf('.') + 1))) return true;
     }
     return false;
 }
 ```
+
+The same code is the upstream PR branch `juui-stock-home-alias` (only `HomeKeyService.java` and
+`HomeKeyServiceTest.java`), with four unit tests for the helper; the whole
+`HomeKeyServiceTest` class runs 31 tests, all passing.
 
 It only accepts a window that is the stock launcher's package, is **not** a real activity of it
 (dialogs and panels stay with `isStockHomePanel` as before), is not in `stockHome` already, and

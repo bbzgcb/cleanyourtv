@@ -92,27 +92,43 @@
 if (stockHome.contains(cls.toString()) || isStockHomeAlias(pkg, cls)) {
 ```
 
-在 `isStockHomePanel` 旁新增：
+在 `isStockHomePanel` 旁新增两个方法：实例包装 + 供单元测试调用的纯静态函数（与上游 PR 分支
+`juui-stock-home-alias` 里的代码完全一致）：
 
 ```java
-/** Hisense JuUI 9 (Android 11) shows its stock home in a silo window whose class name is not the declared
- *  HOME activity: the window reports com.ju.homepage.launcher.LauncherActivity while the package declares
- *  com.ju.main.launcher.LauncherActivity (same simple class name; the reported class is not an activity
- *  of the package). Such a window counts as the stock home too. */
+/**
+ * Hisense JuUI 9 (Android 11) shows its stock home in a silo window whose class name is not the declared HOME
+ * activity: the window reports com.ju.homepage.launcher.LauncherActivity while com.jamdeo.tv.vod declares
+ * com.ju.main.launcher.LauncherActivity in its manifest (same simple class name; the reported class is not an
+ * activity of the package, so getActivityInfo throws NameNotFoundException). Such a window counts as the
+ * stock home too.
+ */
 private boolean isStockHomeAlias(CharSequence pkg, CharSequence cls) {
-    if (pkg == null || cls == null || stockHome.isEmpty()) return false;
-    if (!stockHomePackage.contentEquals(pkg)) return false;
-    String name = cls.toString();
-    if (stockHome.contains(name) || isActivity(pkg, cls)) return false;
-    String simple = name.substring(name.lastIndexOf('.') + 1);
+    if (pkg == null || cls == null || !stockHomePackage.contentEquals(pkg)) return false;
+    return stockHomeAlias(pkg.toString(), cls.toString(), stockHomePackage, stockHome, isActivity(pkg, cls));
+}
+
+/**
+ * The pure half of isStockHomeAlias: a window of the stock home package whose class is not in stockHome and
+ * not an activity of the package (declaredActivity), but has the simple class name of one of stockHome.
+ */
+static boolean stockHomeAlias(String pkg, String cls, String stockHomePackage, Set<String> stockHome,
+        boolean declaredActivity) {
+    if (stockHome.isEmpty() || !stockHomePackage.equals(pkg)) return false;
+    if (stockHome.contains(cls) || declaredActivity) return false;
+    String simple = cls.substring(cls.lastIndexOf('.') + 1);
     for (String stock : stockHome) {
-        if (stock.substring(stock.lastIndexOf('.') + 1).equals(simple)) return true;
+        if (simple.equals(stock.substring(stock.lastIndexOf('.') + 1))) return true;
     }
     return false;
 }
 ```
 
-判定条件（四条同时满足才算聚好看主页窗口）：
+新增的 4 个单测（`HomeKeyServiceTest`）：`aStockHomeWindowClassAliasCountsAsTheStockHome`、
+`anAliasNeedsTheSimpleNameOfADeclaredStockHome`、`aDeclaredActivityOrAnotherPackageIsNoAlias`、
+`theDeclaredStockHomeIsNoAliasAndNoStockHomeMeansNoAlias`。本地跑 `HomeKeyServiceTest` 共 **31 个测试全过（0 失败）**。
+
+判定条件（同时满足才算聚好看主页窗口）：
 
 1. 包名就是 `stock_home_redirect` 配置的包（`com.jamdeo.tv.vod`）；
 2. 不在 `stockHome` 里、且不是该包真实存在的 Activity（真实活动和对话框/面板仍走原来的逻辑）；
