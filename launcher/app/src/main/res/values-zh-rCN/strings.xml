@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">主屏幕</string>
+    <string name="shortcut_name">我的桌面</string>
     <string name="inputs">输入源</string>
     <string name="wifi">无线网络</string>
     <string name="settings">设置</string>
@@ -15,6 +16,22 @@
     <string name="wallpaper_none">无</string>
     <string name="wallpaper_applied">壁纸已更改</string>
     <string name="wallpaper_theme_default">主题默认</string>
+    <string name="wallpaper_rotation">壁纸轮播</string>
+    <string name="wallpaper_rotation_state">壁纸轮播：%1$s</string>
+    <string name="wallpaper_rotation_30m">每 30 分钟</string>
+    <string name="wallpaper_rotation_1h">每小时</string>
+    <string name="wallpaper_rotation_3h">每 3 小时</string>
+    <string name="wallpaper_rotation_6h">每 6 小时</string>
+    <string name="wallpaper_rotation_24h">每天</string>
+    <string name="wallpaper_rotation_custom">每 %1$d 分钟</string>
+    <string name="weather_label">天气</string>
+    <string name="weather_state">天气：%1$s</string>
+    <string name="weather_city_label">天气城市</string>
+    <string name="weather_city_state">天气城市：%1$s</string>
+    <string name="weather_city_auto">自动定位</string>
+    <string name="weather_city_auto_with_city">自动定位（%1$s）</string>
+    <string name="weather_pick_province">选择省份</string>
+    <string name="weather_pick_city">选择城市</string>
     <string name="animations_state">动态效果：%1$s</string>
     <string name="advanced_effects">高级动态效果</string>
     <string name="advanced_effects_state">高级动态效果：%1$s</string>

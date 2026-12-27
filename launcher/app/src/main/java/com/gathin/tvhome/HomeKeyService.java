@@ -379,7 +379,7 @@ public class HomeKeyService extends AccessibilityService {
         if (stockHome.isEmpty() || pkg == null || cls == null) return;
         long now = SystemClock.elapsedRealtime();
         String window = pkg.toString();
-        if (stockHome.contains(cls.toString())) {
+        if (stockHome.contains(cls.toString()) || isStockHomeAlias(pkg, cls)) {
             // Google TV shows voice search results in launcherx's HomeActivity, reached through the Assistant and
             // launcherx's own LauncherDeepLink; sending that back here lost the results. Such a window stays.
             boolean onPurpose = deepLinked(now, stockDeepLinkUntil);
@@ -460,6 +460,22 @@ public class HomeKeyService extends AccessibilityService {
     /** A view or dialog of the stock launcher, not one of its activities: its home screen is still what is in front. */
     private boolean isStockHomePanel(CharSequence pkg, CharSequence cls) {
         return pkg != null && cls != null && stockHomePackage.contentEquals(pkg) && !isActivity(pkg, cls);
+    }
+
+    /** Hisense JuUI 9 (Android 11) shows its stock home in a silo window whose class name is not the declared
+     *  HOME activity: the window reports com.ju.homepage.launcher.LauncherActivity while the package declares
+     *  com.ju.main.launcher.LauncherActivity (same simple class name; the reported class is not an activity
+     *  of the package). Such a window counts as the stock home too. */
+    private boolean isStockHomeAlias(CharSequence pkg, CharSequence cls) {
+        if (pkg == null || cls == null || stockHome.isEmpty()) return false;
+        if (!stockHomePackage.contentEquals(pkg)) return false;
+        String name = cls.toString();
+        if (stockHome.contains(name) || isActivity(pkg, cls)) return false;
+        String simple = name.substring(name.lastIndexOf('.') + 1);
+        for (String stock : stockHome) {
+            if (stock.substring(stock.lastIndexOf('.') + 1).equals(simple)) return true;
+        }
+        return false;
     }
 
     private boolean isOwnHome(CharSequence pkg, CharSequence cls) {

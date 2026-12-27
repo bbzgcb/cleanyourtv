@@ -263,6 +263,7 @@
                         android:background="#33FFFFFF" />
 
                     <LinearLayout
+                        android:id="@+id/dateColumn"
                         android:layout_width="0dp"
                         android:layout_weight="1"
                         android:layout_height="wrap_content"
@@ -285,22 +286,64 @@
                             android:includeFontPadding="false"
                             android:visibility="gone" />
 
-                        <TextClock
-                            android:id="@+id/date"
-                            android:gravity="left"
+                        <!-- The date with the weather (config.json weather) on its right: a line-drawn icon and
+                             "6℃ 3~10℃". Both are hidden until there is a reading, so the date sits alone otherwise. -->
+                        <LinearLayout
+                            android:id="@+id/dateRow"
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
-                            android:singleLine="@bool/date_single_line"
-                            android:maxLines="2"
-                            android:lineSpacingExtra="6dp"
-                            android:ellipsize="end"
-                            android:format12Hour="@string/date_format_home"
-                            android:format24Hour="@string/date_format_home"
-                            android:textColor="#A6FFFFFF"
-                            android:textSize="14sp"
-                            android:fontFamily="@string/font_regular"
-                            android:letterSpacing="0.14"
-                            android:textAllCaps="true" />
+                            android:orientation="horizontal"
+                            android:gravity="left|center_vertical">
+
+                            <TextClock
+                                android:id="@+id/date"
+                                android:gravity="left"
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:singleLine="@bool/date_single_line"
+                                android:maxLines="2"
+                                android:lineSpacingExtra="6dp"
+                                android:ellipsize="end"
+                                android:format12Hour="@string/date_format_home"
+                                android:format24Hour="@string/date_format_home"
+                                android:textColor="#A6FFFFFF"
+                                android:textSize="14sp"
+                                android:fontFamily="@string/font_regular"
+                                android:letterSpacing="0.14"
+                                android:textAllCaps="true" />
+
+                            <ImageView
+                                android:id="@+id/weatherIcon"
+                                android:layout_width="20dp"
+                                android:layout_height="20dp"
+                                android:layout_marginStart="10dp"
+                                android:tint="#A6FFFFFF"
+                                android:visibility="gone"
+                                android:importantForAccessibility="no" />
+
+                            <!-- Fills the rest of the row and shrinks from 14sp down to 10sp when the reading is
+                                 longer than the room left (a winter "-5℃ -11~-3℃"), so the range is never cut. -->
+                            <TextView
+                                android:id="@+id/weatherText"
+                                android:layout_width="0dp"
+                                android:layout_weight="1"
+                                android:layout_height="wrap_content"
+                                android:layout_marginStart="2dp"
+                                android:gravity="left"
+                                android:lines="1"
+                                android:maxLines="1"
+                                android:ellipsize="end"
+                                android:autoSizeTextType="uniform"
+                                android:autoSizeMinTextSize="10sp"
+                                android:autoSizeMaxTextSize="14sp"
+                                android:autoSizeStepGranularity="1sp"
+                                android:includeFontPadding="false"
+                                android:textColor="#A6FFFFFF"
+                                android:textSize="14sp"
+                                android:fontFamily="@string/font_regular"
+                                android:letterSpacing="0.02"
+                                android:visibility="gone" />
+                        </LinearLayout>
 
                         <!-- Lunar date ("Lunar 13/9 · Year of the Horse"), shown when lunar_date is on. -->
                         <TextView

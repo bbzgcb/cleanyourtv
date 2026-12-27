@@ -196,6 +196,11 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
     private TextView lunarDate;
     private boolean lunar;
     private int lunarOffset;
+    /** Weather after the date (config.json weather, Launcher settings' Weather rows); see Weather. */
+    private boolean weatherOn;
+    private String weatherCitySetting = "";
+    private ImageView weatherIcon;
+    private TextView weatherText;
     private TextView stats;
     private List<RaceWeekend.Race> raceCalendar;
     private View racePanel;
@@ -457,6 +462,7 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
             if (festive) updateWifiLabel();
             sky.update();
             wallpaperPlayer.update();
+            weatherTick();
             handler.postDelayed(this, MINUTE_MS);
         }
     };
@@ -608,6 +614,12 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
         lunar = cfg.lunarDate;
         lunarOffset = Lunar.offsetFor(cfg.lunarUtcOffset, Locale.getDefault());
         if (lunar) lunarDate.setVisibility(View.VISIBLE);
+        weatherOn = cfg.weatherEnabled;
+        weatherCitySetting = cfg.weatherCity;
+        weatherIcon = findViewById(R.id.weatherIcon);
+        weatherText = findViewById(R.id.weatherText);
+        // The last reading shows at once; weatherTick() refreshes it when it is missing or old.
+        if (weatherOn && weatherText != null) showWeather(Weather.cached(this), Weather.cachedIcon(this));
         greetingName = cfg.greetingName;
         if (cfg.dateBelowClock) moveDateBelowClock();
         if (cfg.dateBelowClock && cfg.iconOnlyButtons && !cfg.topMenu
@@ -1158,6 +1170,7 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
         }
         if (openLiveTvAfterBoot()) return;
         updateGreeting();
+        weatherTick();
         updatePanel();
         // Back from an app opened from its tile, focus is still on that tile, so the cinematic "Last opened" line kept
         // the time from before this launch ("2 days ago" right after opening it). Refresh it.
@@ -2573,7 +2586,7 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
      * the clock's row, and the line between them goes. In Hebrew (rtl_menu_bar) the date and the clock's row sit right.
      */
     private void moveDateBelowClock() {
-        View column = (View) findViewById(R.id.date).getParent();
+        View column = findViewById(R.id.dateColumn);
         View clockRow = (View) findViewById(R.id.clock).getParent();
         LinearLayout clockColumn = (LinearLayout) clockRow.getParent();
         ((ViewGroup) column.getParent()).removeView(column);
@@ -2592,12 +2605,32 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
         // layout when its text gets longer, and the column kept the width of the day before ("TUESDAY 27 OCTOB…").
         ViewGroup texts = (ViewGroup) column;
         for (int i = 0; i < texts.getChildCount(); i++) {
-            View text = texts.getChildAt(i);
-            LinearLayout.LayoutParams textLp = (LinearLayout.LayoutParams) text.getLayoutParams();
+            View child = texts.getChildAt(i);
+            if (child instanceof ViewGroup) {
+                // The date row (date + weather): wrap it, and each text inside it, the same way.
+                LinearLayout.LayoutParams rowLp = (LinearLayout.LayoutParams) child.getLayoutParams();
+                rowLp.width = ViewGroup.LayoutParams.WRAP_CONTENT;
+                child.setLayoutParams(rowLp);
+                ViewGroup row = (ViewGroup) child;
+                for (int j = 0; j < row.getChildCount(); j++) {
+                    View text = row.getChildAt(j);
+                    if (!(text instanceof TextView)) continue;
+                    LinearLayout.LayoutParams textLp = (LinearLayout.LayoutParams) text.getLayoutParams();
+                    textLp.width = ViewGroup.LayoutParams.WRAP_CONTENT;
+                    // The weather line fills the row's rest with a weight in the default header; in this wrapped
+                    // column a weighted child would measure to nothing, so it takes its own width instead.
+                    textLp.weight = 0;
+                    // In the horizontal row keep only the side (left/right), not the vertical gravity.
+                    textLp.gravity = ((TextView) text).getGravity() & Gravity.HORIZONTAL_GRAVITY_MASK;
+                    text.setLayoutParams(textLp);
+                }
+                continue;
+            }
+            LinearLayout.LayoutParams textLp = (LinearLayout.LayoutParams) child.getLayoutParams();
             textLp.width = ViewGroup.LayoutParams.WRAP_CONTENT;
             // Keep each line where its own gravity put it (right in Hebrew) now that it no longer fills the column.
-            textLp.gravity = ((TextView) text).getGravity() & Gravity.HORIZONTAL_GRAVITY_MASK;
-            text.setLayoutParams(textLp);
+            textLp.gravity = ((TextView) child).getGravity() & Gravity.HORIZONTAL_GRAVITY_MASK;
+            child.setLayoutParams(textLp);
         }
     }
 
@@ -2606,7 +2639,7 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
         LinearLayout clockRow = (LinearLayout) findViewById(R.id.clock).getParent();
         clockRow.setGravity(Gravity.CENTER_VERTICAL);
         clockRow.setBaselineAligned(false);
-        View[] columns = {findViewById(R.id.clockDivider), (View) findViewById(R.id.date).getParent()};
+        View[] columns = {findViewById(R.id.clockDivider), findViewById(R.id.dateColumn)};
         for (View column : columns) {
             LinearLayout.LayoutParams lp = (LinearLayout.LayoutParams) column.getLayoutParams();
             lp.gravity = Gravity.CENTER_VERTICAL;
@@ -2808,6 +2841,30 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
             updateGreeting();
         } else {
             handler.postDelayed(clockCheck, 1_000L);
+        }
+    }
+
+    /** Fetches the weather when the reading is missing or older than Weather.MAX_AGE_MS (see Weather.due). */
+    private void weatherTick() {
+        if (!weatherOn || weatherText == null) return;
+        if (!Weather.due(this, weatherCitySetting, System.currentTimeMillis())) return;
+        Weather.refresh(this, weatherCitySetting, this::showWeather);
+    }
+
+    /** Puts the reading after the date ("6℃ 3~10℃" with its icon), or hides both when there is none. */
+    private void showWeather(String text, int icon) {
+        if (weatherText == null || isFinishing()) return;
+        if (isDestroyed()) return;
+        if (text == null || text.isEmpty()) {
+            weatherText.setVisibility(View.GONE);
+            if (weatherIcon != null) weatherIcon.setVisibility(View.GONE);
+            return;
+        }
+        weatherText.setText(text);
+        weatherText.setVisibility(View.VISIBLE);
+        if (weatherIcon != null) {
+            weatherIcon.setImageResource(Weather.iconRes(icon));
+            weatherIcon.setVisibility(View.VISIBLE);
         }
     }
 

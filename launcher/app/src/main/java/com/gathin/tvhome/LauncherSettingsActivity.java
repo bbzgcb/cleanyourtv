@@ -34,6 +34,15 @@ public final class LauncherSettingsActivity extends Activity {
     private final TextView[] dockChoices = new TextView[DOCK_OPACITIES.length];
     private static final String[] CLOCK_FORMATS = {"system", "12", "24"};
     private final TextView[] clockChoices = new TextView[CLOCK_FORMATS.length];
+    /** Wallpaper rotation chosen on the TV, in minutes between pictures; 0 is off. */
+    private static final int[] WALLPAPER_ROTATIONS = {0, 30, 60, 180, 360, 1440};
+    private TextView rotationChoice;
+    private int rotationMinutes;
+    private TextView weatherChoice;
+    private TextView weatherCityChoice;
+    private boolean weatherEnabled;
+    /** "name|lat|lon" of the chosen weather city, or "" for automatic locating. */
+    private String weatherCity = "";
     private TextView wallpaperChoice;
     private TextView animationsChoice;
     private TextView advancedChoice;
@@ -125,6 +134,20 @@ public final class LauncherSettingsActivity extends Activity {
         }
         wallpaperChoice = findViewById(R.id.wallpaperChoice);
         wallpaperChoice.setOnClickListener(v -> showWallpaperPicker());
+        rotationMinutes = config.wallpaperRotationMinutes;
+        rotationChoice = findViewById(R.id.rotationChoice);
+        rotationChoice.setOnClickListener(v -> showRotationPicker());
+        weatherEnabled = config.weatherEnabled;
+        weatherCity = config.weatherCity;
+        weatherChoice = findViewById(R.id.weatherChoice);
+        weatherChoice.setOnClickListener(v -> {
+            weatherEnabled = !weatherEnabled;
+            choices.edit().putBoolean(Config.WEATHER_ENABLED_KEY, weatherEnabled).apply();
+            changed();
+            refresh();
+        });
+        weatherCityChoice = findViewById(R.id.weatherCityChoice);
+        weatherCityChoice.setOnClickListener(v -> showCityPicker());
         animationsChoice = findViewById(R.id.animationsChoice);
         animationsChoice.setOnClickListener(v -> {
             animations = !animations;
@@ -157,12 +180,17 @@ public final class LauncherSettingsActivity extends Activity {
             if (!hasOnTvChoices()) return;
             choices.edit().remove("columns").remove(Config.ROWS_BELOW_DOCK_KEY).remove("animations")
                     .remove("advanced_effects").remove(Config.WALLPAPER_CHOICE_KEY)
+                    .remove(Config.WALLPAPER_ROTATION_KEY)
+                    .remove(Config.WEATHER_ENABLED_KEY).remove(Config.WEATHER_CITY_KEY)
                     .remove(Config.DOCK_OPACITY_KEY).remove(Config.CLOCK_FORMAT_KEY).remove(OpenOnStart.KEY).commit();
             Config current = Config.load(this);
             columns = current.columns;
             rowsBelowDock = current.rowsBelowDock;
             dockOpacity = current.dockOpacity;
             clockFormat = current.clockFormat;
+            rotationMinutes = current.wallpaperRotationMinutes;
+            weatherEnabled = current.weatherEnabled;
+            weatherCity = current.weatherCity;
             animations = current.animations;
             advancedEffects = current.animations && current.advancedEffects;
             changed();
@@ -217,6 +245,100 @@ public final class LauncherSettingsActivity extends Activity {
                 })
                 .setNegativeButton(android.R.string.cancel, null)
                 .show();
+    }
+
+    /** Off, or how often the wallpapers/ pictures rotate. Turning it on drops a single-picture pick so it applies. */
+    private void showRotationPicker() {
+        String[] labels = new String[WALLPAPER_ROTATIONS.length];
+        int checked = 0;
+        for (int i = 0; i < WALLPAPER_ROTATIONS.length; i++) {
+            labels[i] = rotationLabel(WALLPAPER_ROTATIONS[i]);
+            if (WALLPAPER_ROTATIONS[i] == rotationMinutes) checked = i;
+        }
+        new AlertDialog.Builder(this)
+                .setTitle(R.string.wallpaper_rotation)
+                .setSingleChoiceItems(labels, checked, (dialog, which) -> {
+                    dialog.dismiss();
+                    int value = WALLPAPER_ROTATIONS[which];
+                    if (value == rotationMinutes && (value == 0 || !choices.contains(Config.WALLPAPER_CHOICE_KEY)))
+                        return;
+                    rotationMinutes = value;
+                    SharedPreferences.Editor editor = choices.edit()
+                            .putInt(Config.WALLPAPER_ROTATION_KEY, value);
+                    if (value > 0) editor.remove(Config.WALLPAPER_CHOICE_KEY);
+                    editor.apply();
+                    changed();
+                    refresh();
+                })
+                .setNegativeButton(android.R.string.cancel, null)
+                .show();
+    }
+
+    private String rotationLabel(int minutes) {
+        switch (minutes) {
+            case 0: return getString(R.string.off);
+            case 30: return getString(R.string.wallpaper_rotation_30m);
+            case 60: return getString(R.string.wallpaper_rotation_1h);
+            case 180: return getString(R.string.wallpaper_rotation_3h);
+            case 360: return getString(R.string.wallpaper_rotation_6h);
+            case 1440: return getString(R.string.wallpaper_rotation_24h);
+            default: return getString(R.string.wallpaper_rotation_custom, minutes);
+        }
+    }
+
+    /** Automatic locating, or a province and then one of its cities from the built-in table (Weather.CITIES). */
+    private void showCityPicker() {
+        String[] provinces = new String[Weather.CITIES.length + 1];
+        provinces[0] = getString(R.string.weather_city_auto);
+        for (int i = 0; i < Weather.CITIES.length; i++) provinces[i + 1] = Weather.CITIES[i][0];
+        new AlertDialog.Builder(this)
+                .setTitle(R.string.weather_pick_province)
+                .setSingleChoiceItems(provinces, -1, (dialog, which) -> {
+                    dialog.dismiss();
+                    if (which == 0) setWeatherCity("");
+                    else showCityList(Weather.CITIES[which - 1]);
+                })
+                .setNegativeButton(android.R.string.cancel, null)
+                .show();
+    }
+
+    private void showCityList(String[] row) {
+        String[] labels = new String[row.length - 1];
+        for (int i = 1; i < row.length; i++) {
+            String entry = row[i];
+            labels[i - 1] = entry.substring(0, entry.indexOf('|'));
+        }
+        new AlertDialog.Builder(this)
+                .setTitle(row[0])
+                .setSingleChoiceItems(labels, -1, (dialog, which) -> {
+                    dialog.dismiss();
+                    setWeatherCity(row[which + 1]);
+                })
+                .setNegativeButton(android.R.string.cancel, null)
+                .show();
+    }
+
+    /** "" for automatic locating, else "name|lat|lon". */
+    private void setWeatherCity(String value) {
+        if (value.equals(weatherCity)) return;
+        weatherCity = value;
+        SharedPreferences.Editor editor = choices.edit();
+        if (value.isEmpty()) editor.remove(Config.WEATHER_CITY_KEY);
+        else editor.putString(Config.WEATHER_CITY_KEY, value);
+        editor.apply();
+        changed();
+        refresh();
+    }
+
+    /** Automatic (with the city the last reading was located in, when known), or the chosen city's name. */
+    private String weatherCityLabel() {
+        if (!weatherCity.isEmpty()) {
+            int bar = weatherCity.indexOf('|');
+            return bar > 0 ? weatherCity.substring(0, bar) : weatherCity;
+        }
+        String located = Weather.cachedCity(this);
+        return located.isEmpty() ? getString(R.string.weather_city_auto)
+                : getString(R.string.weather_city_auto_with_city, located);
     }
 
     /** Off, then every app with a TV entry point by name. Saved at once; it is read on the next boot. */
@@ -316,6 +438,9 @@ public final class LauncherSettingsActivity extends Activity {
                 "none".equals(wallpaperCurrent) ? getString(R.string.wallpaper_none)
                         : wallpaperCurrent != null ? wallpaperCurrent
                         : getString(R.string.wallpaper_theme_default)));
+        rotationChoice.setText(getString(R.string.wallpaper_rotation_state, rotationLabel(rotationMinutes)));
+        weatherChoice.setText(getString(R.string.weather_state, getString(weatherEnabled ? R.string.on : R.string.off)));
+        weatherCityChoice.setText(getString(R.string.weather_city_state, weatherCityLabel()));
         openOnStartChoice.setText(getString(R.string.open_on_start_state, openOnStartLabel()));
         followThemeChoice.setSelected(!hasOnTvChoices());
     }
@@ -323,7 +448,9 @@ public final class LauncherSettingsActivity extends Activity {
     private boolean hasOnTvChoices() {
         return choices.contains("columns") || choices.contains(Config.ROWS_BELOW_DOCK_KEY)
                 || choices.contains("animations") || choices.contains("advanced_effects")
-                || choices.contains(Config.WALLPAPER_CHOICE_KEY) || choices.contains(Config.DOCK_OPACITY_KEY)
+                || choices.contains(Config.WALLPAPER_CHOICE_KEY) || choices.contains(Config.WALLPAPER_ROTATION_KEY)
+                || choices.contains(Config.WEATHER_ENABLED_KEY) || choices.contains(Config.WEATHER_CITY_KEY)
+                || choices.contains(Config.DOCK_OPACITY_KEY)
                 || choices.contains(Config.CLOCK_FORMAT_KEY) || choices.contains(OpenOnStart.KEY);
     }
 

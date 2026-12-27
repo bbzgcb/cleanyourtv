@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">Home</string>
+    <string name="shortcut_name">我的桌面</string>
     <string name="inputs">Inputs</string>
     <string name="wifi">Wi-Fi</string>
     <string name="settings">Settings</string>
@@ -60,6 +61,22 @@
     <string name="wallpaper_none">None</string>
     <string name="wallpaper_applied">Wallpaper changed</string>
     <string name="wallpaper_theme_default">Theme default</string>
+    <string name="wallpaper_rotation">Wallpaper rotation</string>
+    <string name="wallpaper_rotation_state">Wallpaper rotation: %1$s</string>
+    <string name="wallpaper_rotation_30m">Every 30 minutes</string>
+    <string name="wallpaper_rotation_1h">Every hour</string>
+    <string name="wallpaper_rotation_3h">Every 3 hours</string>
+    <string name="wallpaper_rotation_6h">Every 6 hours</string>
+    <string name="wallpaper_rotation_24h">Daily</string>
+    <string name="wallpaper_rotation_custom">Every %1$d minutes</string>
+    <string name="weather_label">Weather</string>
+    <string name="weather_state">Weather: %1$s</string>
+    <string name="weather_city_label">Weather city</string>
+    <string name="weather_city_state">Weather city: %1$s</string>
+    <string name="weather_city_auto">Automatic</string>
+    <string name="weather_city_auto_with_city">Automatic (%1$s)</string>
+    <string name="weather_pick_province">Choose province</string>
+    <string name="weather_pick_city">Choose city</string>
     <string name="animations_state">Animations: %1$s</string>
     <string name="advanced_effects">Advanced effects</string>
     <string name="advanced_effects_state">Advanced effects: %1$s</string>
