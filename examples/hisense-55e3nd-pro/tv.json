@@ -1,0 +1,6 @@
+{
+  "tv": "Hisense 55E3ND Pro (VIDAA_TV, T963D4, board calla; Amlogic t5m), China JuUI 9",
+  "os": "Android 11",
+  "brand": "Hisense",
+  "notes": "China JuUI 9 set (112 packages, 36 disabled): Hisense ads, telemetry, push, retail/hotel/meeting-room/first-run modes, preloaded entertainment, vendor account/payment, the voice chain and background junk; casting / multi-screen / NAS, OTA, Sogou keyboard, Live TV and third-party apps kept; stock home com.jamdeo.tv.vod stays enabled and the new launcher runs on top of it with stock_home_redirect (needs the fork's isStockHomeAlias patch for JuUI's home window class, see [the device note](../docs/devices/hisense-55e3nd-pro.md)); reboot-checked"
+}

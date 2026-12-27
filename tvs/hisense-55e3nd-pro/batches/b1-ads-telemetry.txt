@@ -1,0 +1,7 @@
+# Batch 1: ads (2) + telemetry (3) + push (1)
+com.hisense.business.ad
+com.hisense.service.ad
+com.hisense.platformreport
+com.hisense.logupload
+com.hisense.hitv.das
+com.hisense.service.message

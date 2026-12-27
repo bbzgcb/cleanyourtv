@@ -1,0 +1,13 @@
+{
+  "live_tv_package": "",
+  "live_tv_action": "",
+  "source_panel_service": "com.hisense.tv.inputs/com.hisense.tv.InputsUIService",
+  "source_panel_action": "com.hisense.tv.start_inputs",
+  "handle_view_inputs": true,
+  "stock_home_redirect": "com.jamdeo.tv.vod",
+  "power_on_home": true,
+  "power_on_home_always": true,
+  "launcher_settings_button": true,
+  "wallpaper": true,
+  "weather": true
+}

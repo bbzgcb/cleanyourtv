@@ -1,0 +1,14 @@
+# Batch 3: preloaded entertainment and gimmicks (13)
+com.hisense.electronictutorial
+com.hisense.tv.weather
+com.jamdeo.calendar
+com.speech.enchatroom
+com.hisense.tv.fitmirror
+com.hisense.tv.videochat.social
+com.hisense.familymessage
+com.hisense.singlelisten
+com.hisense.tv.familyalbum
+com.hisense.tv.familycloud
+com.hisense.smartimages
+com.jamdeo.screensaver
+com.jamdeo.tv.mediacenter

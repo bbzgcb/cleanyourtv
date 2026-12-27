@@ -1,0 +1,5 @@
+# Batch 2: retail/hotel/meeting-room/first-run (4)
+com.hisense.demonstrate
+com.hisense.hotelmenu
+com.meetingroom
+com.jamdeo.tv.fte

@@ -1,0 +1,9 @@
+# Batch 5: voice assistant chain (8)
+com.keylab.speech.core.vidaa
+com.keylab.speech.view.vidaa
+com.hispeech.ai.area
+com.intelligent.speech
+com.hisense.msvoicetome
+com.vt.mic.service
+com.hisense.tv.aivirtualassistant
+com.iflytek.xiri

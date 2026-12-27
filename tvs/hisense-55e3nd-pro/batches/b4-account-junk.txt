@@ -1,0 +1,6 @@
+# Batch 4: vendor account/payment (2) + background junk (3)
+com.hisense.hitv.hicloud.account
+com.hisense.hitv.payment
+com.android.wechathci
+com.hisense.childlock
+com.hisense.aiot

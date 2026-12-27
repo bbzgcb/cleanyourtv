@@ -1,0 +1,104 @@
+# Hisense 55E3ND Pro (55E3N-PRO; ro.product.model VIDAA_TV, device T963D4, board calla / Amlogic t5m),
+# Android 11 (SDK 30), build RD2A.211001.002.07.02.70.202408292247 (07.02.70.202408292247, 2024-08-29).
+# China-market JuUI 9 set: stock home com.jamdeo.tv.vod (聚好看), Live TV com.jamdeo.tv.livetv, no GMS.
+# 112 packages installed, none disabled at the factory.
+#
+# Derived from the same-family China VIDAA lists (examples/hisense-e5q-pro, examples/vidda-mt9653,
+# examples/vidda-vl7r-pro, examples/hisense-amlogict963-android9) and checked package by package against
+# this TV's own package list (dumpsys package, 2026-12-27). 36 packages: ads 2, telemetry 3, push 1,
+# retail/hotel/meeting-room/first-run modes 4, preloaded entertainment 13, vendor account/payment 2,
+# voice assistant chain 8, background junk 3.
+#
+# Apply:   TV_HOST=<tv ip> tools/disable.sh examples/hisense-55e3nd-pro/debloat.txt
+# Undo:    TV_HOST=<tv ip> tools/restore.sh examples/hisense-55e3nd-pro/debloat.txt com.jamdeo.tv.vod
+# Everything is DISABLED for user 0, never uninstalled. Comment out any line you want to keep.
+#
+# Stock home: com.jamdeo.tv.vod stays ENABLED. It answers HOME at priority 50, and com.meetingroom in
+# this list (-100) is the only other non-system candidate besides the owner's 当贝桌面 (0). On this
+# JuUI 9 firmware the TV reclaims Home for vod after set-home-activity, and with vod disabled nothing
+# started Home at boot on the sibling JuUI 9 set (docs/devices/hisense-65d62qh.md). The new launcher
+# therefore runs on top of it with stock_home_redirect:
+#   "stock_home_redirect": "com.jamdeo.tv.vod"   (config.json), HomeKeyService enabled
+# Home key -> JuUI home -> HomeKeyService sends it back to the new launcher. On this set JuUI's home
+# window reports the class com.ju.homepage.launcher.LauncherActivity while the package declares
+# com.ju.main.launcher.LauncherActivity, so stock_home_redirect needs the isStockHomeAlias patch in
+# this fork's HomeKeyService.java: docs/devices/hisense-55e3nd-pro.md.
+# Keep the other HOME candidates out: com.meetingroom is below (com.android.settings/.CryptKeeper and
+# .FallbackHome are system fallbacks, left alone).
+#
+# Kept on purpose (not in this list):
+# - com.hisense.vidaaassistant: package installer and permission manager; sideloaded APK installs
+#   fail without it (vidda-vl7r-pro notes). Do not disable.
+# - com.hisense.tv.tiletransition: TileAnimationService for input switching; with it off HDMI
+#   switching silently fails (vidda-mt9653 notes). Do not disable.
+# - com.hisense.tv.inputs: vendor signal-source panel (source_panel_service in config.json).
+# - com.sohu.inputmethod.sogou.tv: Sogou TV keyboard; com.hisense.bluetoothpair: remote pairing.
+# - com.hisense.tv.globalui, com.hisense.tv.baseservice, com.hisense.hiservice: system UI.
+# - com.jamdeo.tv.livetv: Live TV. com.jamdeo.tv.vod: stock home (above).
+# - OTA: com.jamdeo.updateservice, com.hisense.usbupgrade, com.hisense.playerupdate.
+# - Casting / multi-screen / NAS (kept by choice): com.ms.ucast.ucastapp, com.ms.weshare,
+#   com.hisense.multiscreen.screenhelper, com.hisense.pcm.share, com.hisense.nas.pt,
+#   com.hisense.nasservice, com.hisense.tv.mirror.
+# - Third-party apps installed on the set: 当贝桌面 / 当贝市场, 酷9 (com.player.ku9, com.player.ku9py,
+#   com.ku9mobo.*), FongMi (com.fongmi.android.tv), Emby, Plex, 百度网盘, 云视听小电视, START
+#   (com.tencent.start.tv), 小鸡TV, 悟饭, chinablue, cn.jj.tv, ktcp.csvideo, cibn, hunantv.license,
+#   com.hisensecpa.tv, com.hisen.android.tv, com.hisense.service.hproxy, com.huawei.himovceie.
+# - com.vt.factory: factory package, never launched.
+#
+# Reboot findings: after the list and the launcher were set up the set was rebooted from the remote.
+# The owner confirmed on screen that the disabled packages stayed off and Home still comes back to
+# the new launcher. The list was not re-read over adb afterwards (ro.adb.secure=1 asks on screen
+# again after every reboot). Nothing was seen re-enabled at boot; re-check `pm list packages -d`
+# after your own first reboot.
+
+# Advertising (2)
+com.hisense.business.ad                # ad SDK
+com.hisense.service.ad                 # ad service
+
+# Telemetry and reporting (3)
+com.hisense.platformreport             # platform data reporter
+com.hisense.logupload                  # log uploader
+com.hisense.hitv.das                   # DasApp reporter (JuUI)
+
+# Vendor push channel (1)
+com.hisense.service.message
+
+# Retail, hotel, meeting-room and first-run modes (4)
+com.hisense.demonstrate                # shop demo loop
+com.hisense.hotelmenu                  # hotel mode menu
+com.meetingroom                        # meeting-room mode (answers HOME at -100)
+com.jamdeo.tv.fte                      # first-run wizard (already past)
+
+# Preloaded entertainment and gimmicks (13)
+com.hisense.electronictutorial         # electronic manual
+com.hisense.tv.weather                 # stock weather tile
+com.jamdeo.calendar                    # calendar
+com.speech.enchatroom                  # chat room gimmick
+com.hisense.tv.fitmirror               # fitness mirror app
+com.hisense.tv.videochat.social        # preloaded video chat
+com.hisense.familymessage              # family message board
+com.hisense.singlelisten               # single-listen music app
+com.hisense.tv.familyalbum             # family album
+com.hisense.tv.familycloud             # family cloud
+com.hisense.smartimages                # AI picture recognition
+com.jamdeo.screensaver                 # stock screensaver
+com.jamdeo.tv.mediacenter              # stock media center
+
+# Vendor account and payment (2)
+com.hisense.hitv.hicloud.account       # HiCloud vendor account
+com.hisense.hitv.payment               # payment service
+
+# Voice assistant chain (8): the assistant, its speech engines and the mic service
+com.keylab.speech.core.vidaa           # speech core service
+com.keylab.speech.view.vidaa           # speech UI + secondscreen home (boots by component name)
+com.hispeech.ai.area                   # HiSpeech AI service
+com.intelligent.speech                 # intelligent speech engine
+com.hisense.msvoicetome                # voice service
+com.vt.mic.service                     # microphone background service
+com.hisense.tv.aivirtualassistant      # AI virtual assistant character
+com.iflytek.xiri                       # iFlytek Xiri voice
+
+# Background junk (3)
+com.android.wechathci                  # WeChat voice-handwriting input engine
+com.hisense.childlock                  # child lock
+com.hisense.aiot                       # smart home IoT service
