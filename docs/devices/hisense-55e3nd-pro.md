@@ -14,7 +14,7 @@ runs on top of it with `stock_home_redirect`: `HomeKeyService` sees the stock ho
 it back. Here the helper was bound and had read its config, and still never redirected: the window
 this firmware announces for its home screen carries a class name that is **not** the HOME activity
 the package declares. `HomeKeyService` only knew the declared one. The fix is `isStockHomeAlias`, a
-small addition to `onAccessibilityEvent` (opened upstream as [PR #5284](https://github.com/Gathin23/cleanyourtv/pull/5284)); the diagnosis and the setup are
+small addition to `onAccessibilityEvent` (merged upstream as [PR #5284](https://github.com/Gathin23/cleanyourtv/pull/5284)); the diagnosis and the setup are
 below.
 
 ## Observed firmware
@@ -174,8 +174,8 @@ static boolean stockHomeAlias(String pkg, String cls, String stockHomePackage, S
 }
 ```
 
-The same code is the upstream PR branch `juui-stock-home-alias` (only `HomeKeyService.java` and
-`HomeKeyServiceTest.java`), with four unit tests for the helper; the whole
+The same code is in upstream `main` (merged as [PR #5284](https://github.com/Gathin23/cleanyourtv/pull/5284);
+only `HomeKeyService.java` and `HomeKeyServiceTest.java`), with four unit tests for the helper; the whole
 `HomeKeyServiceTest` class runs 31 tests, all passing.
 
 It only accepts a window that is the stock launcher's package, is **not** a real activity of it

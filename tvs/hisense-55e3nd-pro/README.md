@@ -92,8 +92,8 @@
 if (stockHome.contains(cls.toString()) || isStockHomeAlias(pkg, cls)) {
 ```
 
-在 `isStockHomePanel` 旁新增两个方法：实例包装 + 供单元测试调用的纯静态函数（已提上游 PR
-[#5284](https://github.com/Gathin23/cleanyourtv/pull/5284)，分支 `juui-stock-home-alias`，代码完全一致）：
+在 `isStockHomePanel` 旁新增两个方法：实例包装 + 供单元测试调用的纯静态函数（已合并进上游 PR
+[#5284](https://github.com/Gathin23/cleanyourtv/pull/5284)，代码完全一致）：
 
 ```java
 /**
